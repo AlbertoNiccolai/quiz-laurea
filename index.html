@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Laurea 🎓</title>
+
+<style>
+html, body {
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #3b0a12, #7b1e3a, #f5f5f5);
+  background-repeat: no-repeat;
+}
+
+h1 {
+  margin-top: 30px;
+  font-size: 2.2rem;
+}
+
+img {
+  width: 320px; /* 👈 più grande */
+  max-width: 80vw; /* 👈 responsive */
+}
+
+#game, #final {
+  display: none;
+  animation: fadeIn 0.6s ease;
+}
+
+
+img:hover {
+  transform: scale(1.05);
+}
+
+input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin-top: 10px;
+}
+
+button {
+  padding: 12px 22px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #4CAF50;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  background: #43a047;
+}
+
+/* NUVOlA */
+#cloud {
+  position: fixed;
+  bottom: 15px;
+  left: 15px;
+  width: 220px;
+  height: 220px;
+}
+
+.letter {
+  position: absolute;
+  font-size: 22px;
+  font-weight: bold;
+  opacity: 0.8;
+  animation: pop 0.4s ease;
+}
+
+/* LETTERE DRAG */
+.draggable {
+  display: inline-block;
+  padding: 12px;
+  background: white;
+  border-radius: 10px;
+  margin: 6px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  cursor: grab;
+  transition: transform 0.2s;
+}
+
+.draggable:hover {
+  transform: scale(1.1);
+}
+
+/* SLOT */
+.word {
+  display: inline-flex;
+  margin: 15px;
+}
+
+.slot {
+  width: 35px;
+  height: 45px;
+  border-bottom: 3px solid #333;
+  margin: 3px;
+  font-size: 26px;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.slot.filled {
+  color: #2e7d32;
+}
+
+/* ANIMAZIONI */
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+@keyframes pop {
+  from {transform: scale(0);}
+  to {transform: scale(1);}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎓 Esame finale di Ornitologia</h1>
+
+<div id="start">
+  <button onclick="startGame()">Inizia</button>
+</div>
+
+<div id="game">
+  <h2 id="question">Che uccello è?</h2>
+  <img id="image" src="">
+  <br>
+  <input id="answer" placeholder="Scrivi qui" onkeypress="if(event.key==='Enter') submitAnswer()">
+  <br>
+  <button onclick="submitAnswer()">Invia</button>
+</div>
+
+<div id="cloud"></div>
+
+<div id="final">
+  <h2>Ricostruisci la frase</h2>
+  <div id="letters"></div>
+
+  <div class="word" id="word1"></div>
+  <div class="word" id="word2"></div>
+  <div class="word" id="word3"></div>
+</div>
+
+<script>
+
+// ⚠️ COMPLETA FINO A 16
+const questions = [
+  {image: "https://upload.wikimedia.org/wikipedia/commons/5/5c/Erithacus_rubecula.jpg", answer: "pettirosso", letter: "C"},
+  {image: "https://upload.wikimedia.org/wikipedia/commons/3/32/Upupa_epops.jpg", answer: "upupa", letter: "A"},
+  {image: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Larus_michahellis.jpg", answer: "gabbiano", letter: "C"},
+];
+
+let current = 0;
+let collected = [];
+
+function startGame() {
+  document.getElementById("start").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  loadQuestion();
+}
+
+function loadQuestion() {
+  document.getElementById("image").src = questions[current].image;
+}
+
+function submitAnswer() {
+  const inputEl = document.getElementById("answer");
+
+  inputEl.blur(); // 👈 forza chiusura tastiera iPhone
+
+  let input = inputEl.value.trim().toLowerCase();
+  let correct = questions[current].answer;
+
+  if (input === correct) {
+    let letter = questions[current].letter;
+    collected.push(letter);
+
+    showFeedback("✔ Corretto! Lettera: " + letter, true);
+    addLetter(letter);
+    next();
+  } else {
+    showFeedback("❌ Riprova!", false);
+  }
+}
+
+function showFeedback(text, success) {
+  const msg = document.createElement("div");
+  msg.innerText = text;
+
+  msg.style.position = "fixed";
+  msg.style.top = "20px";
+  msg.style.left = "50%";
+  msg.style.transform = "translateX(-50%)";
+  msg.style.padding = "10px 20px";
+  msg.style.borderRadius = "10px";
+  msg.style.background = success ? "#4CAF50" : "#e53935";
+  msg.style.color = "white";
+  msg.style.animation = "fadeIn 0.3s";
+
+  document.body.appendChild(msg);
+
+  setTimeout(() => msg.remove(), 1200);
+}
+
+function next() {
+  current++;
+  document.getElementById("answer").value = "";
+
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    startFinal();
+  }
+}
+
+// NUVOlA
+function addLetter(letter) {
+  const el = document.createElement("div");
+  el.innerText = letter;
+  el.className = "letter";
+
+  // posizione iniziale (centro schermo)
+  el.style.left = "50%";
+  el.style.top = "50%";
+
+  document.body.appendChild(el);
+
+  const cloud = document.getElementById("cloud");
+  const rect = cloud.getBoundingClientRect();
+
+  // posizione target (dentro la nuvola)
+  const targetX = rect.left + Math.random() * rect.width;
+  const targetY = rect.top + Math.random() * rect.height;
+
+  setTimeout(() => {
+    el.style.transition = "all 0.8s ease";
+    el.style.left = targetX + "px";
+    el.style.top = targetY + "px";
+  }, 50);
+
+  // dopo animazione → reset dentro cloud
+  setTimeout(() => {
+    cloud.appendChild(el);
+
+    // 🔥 reset posizione RELATIVA al cloud
+    el.style.left = Math.random() * (rect.width - 30) + "px";
+    el.style.top = Math.random() * (rect.height - 30) + "px";
+  }, 800);
+}
+
+// FINALE
+function startFinal() {
+  document.getElementById("game").style.display = "none";
+  document.getElementById("final").style.display = "block";
+  document.getElementById("cloud").style.transition = "all 0.6s";
+  document.getElementById("cloud").style.transform = "scale(1.2)";
+
+  createLetters();
+  createSlots();
+}
+
+// lettere draggable
+function createLetters() {
+  const container = document.getElementById("letters");
+
+  collected.forEach(l => {
+    let el = document.createElement("div");
+    el.innerText = l;
+    el.className = "draggable";
+    el.draggable = true;
+
+    el.ondragstart = e => {
+      e.dataTransfer.setData("text", l);
+    };
+
+    container.appendChild(el);
+  });
+}
+
+// slot parole
+function createSlots() {
+  createWord("word1", 6);
+  createWord("word2", 2);
+  createWord("word3", 6);
+}
+
+function createWord(id, length) {
+  let container = document.getElementById(id);
+
+  for (let i = 0; i < length; i++) {
+    let slot = document.createElement("div");
+    slot.className = "slot";
+
+    slot.ondragover = e => e.preventDefault();
+
+    slot.ondrop = e => {
+      e.preventDefault();
+      let letter = e.dataTransfer.getData("text");
+
+      slot.innerText = letter;
+      slot.classList.add("filled");
+
+      checkWin();
+    };
+
+    container.appendChild(slot);
+  }
+}
+
+// CHECK
+function checkWin() {
+  let result =
+    readWord("word1") + " " +
+    readWord("word2") + " " +
+    readWord("word3");
+
+  if (result === "CACCIA AL TESORO") {
+    alert("🎉 Inizia la caccia al tesoro!");
+  }
+}
+
+function readWord(id) {
+  let letters = document.getElementById(id).children;
+  return Array.from(letters).map(l => l.innerText).join("");
+}
+
+</script>
+
+</body>
+</html>
