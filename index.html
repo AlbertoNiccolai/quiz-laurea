@@ -24,7 +24,7 @@ h1 { color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); margin: 15px; font-
 }
 
 /* Schermate */
-#game, #final, #cloud-bag, #penance { display: none; }
+#game, #final, #cloud-bag, #penance, #fact-screen { display: none; }
 
 .rules-list { text-align: left; display: inline-block; margin: 20px 0; padding: 0; list-style: none; }
 .rules-list li { margin-bottom: 10px; font-size: 1.1rem; }
@@ -39,9 +39,12 @@ button:active { transform: scale(0.98); }
 .btn-skip { background: #e53935; font-size: 14px; padding: 10px 20px; opacity: 0.9; }
 .btn-verify { background: #0277bd; margin-top: 20px; width: 80%; }
 
-/* PENITENZA */
-#penance { background: #fff3e0; border: 4px dashed #e65100; border-radius: 20px; padding: 20px; margin-top: 10px; }
-.penance-title { color: #bf360c; font-weight: bold; font-size: 1.5rem; margin-bottom: 15px; }
+/* SCHERMATE FEEDBACK */
+#penance, #fact-screen { background: #fff3e0; border: 4px dashed #e65100; border-radius: 20px; padding: 20px; margin-top: 10px; }
+.screen-title { color: #bf360c; font-weight: bold; font-size: 1.5rem; margin-bottom: 15px; }
+#correct-reveal, #fact-text { color: #3b0a12; font-weight: bold; background: #ffeb3b; padding: 8px 12px; border-radius: 5px; display: inline-block; margin: 10px 0; line-height: 1.4; }
+#fact-screen { background: #e8f5e9; border-color: #2e7d32; }
+.fact-title { color: #1b5e20; font-weight: bold; font-size: 1.4rem; margin-bottom: 10px; }
 
 /* BANNER ERRORE FINALE */
 #error-banner {
@@ -89,8 +92,8 @@ button:active { transform: scale(0.98); }
       <h2>Regole dell'Esame</h2>
       <ul class="rules-list">
         <li>✅ Indovina l'uccello per avere la lettera.</li>
-        <li>✅ Le lettere finiscono nel <b>Letter Bag</b>.</li>
-        <li>✅ Se non lo sai, paghi pegno (bevi!).</li>
+        <li>✅ Leggi l'aneddoto dopo ogni risposta.</li>
+        <li>✅ Se non lo sai, bevi... ma impara lo stesso!</li>
         <li>✅ Alla fine, risolvi il puzzle finale.</li>
       </ul>
       <br>
@@ -108,12 +111,21 @@ button:active { transform: scale(0.98); }
       <button class="btn-skip" onclick="showPenance()">Non la so ❌</button>
     </div>
 
+    <div id="fact-screen">
+      <div class="fact-title">✨ Esatto! ✨</div>
+      <p id="fact-text"></p>
+      <br>
+      <button onclick="closeFact()">Continua →</button>
+    </div>
+
     <div id="penance">
-      <div class="penance-title">⚠️ PENITENZA!</div>
-      <p>Puoi andare avanti, ma per farlo dovrai <b>bere per il pubblico</b>!</p>
+      <div class="screen-title">⚠️ PENITENZA!</div>
+      <p>L'uccello era un <b><span id="reveal-name"></span></b>.</p>
+      <p id="penance-fact-text" style="font-style: italic; font-size: 0.9rem; padding: 10px; background: #fff; border-radius: 10px; border: 1px solid #e65100;"></p>
+      <p>Bevi un sorso per riscattare la lettera!</p>
       <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJieXp6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/E3L5goMMSoAAo/giphy.gif" style="max-width:150px; margin:10px 0; border-radius: 10px;">
       <br>
-      <button onclick="payPenance()">Fatto! Dammi la lettera 🍻</button>
+      <button onclick="payPenance()">Bevuto! 🍻</button>
     </div>
 
     <div id="cloud-bag">
@@ -134,22 +146,21 @@ button:active { transform: scale(0.98); }
   </div>
 
 <script>
-// I percorsi ora puntano alla cartella 'img/' dentro la tua repo
 const questions = [
-  {image: "img/allocco.jpeg", answer: "allocco", letter: "C"},
-  {image: "img/piccione.jpeg", answer: "piccione", letter: "E"},
-  {image: "img/ballerina_gialla.jpeg", answer: "ballerina gialla", letter: "A"},
-  {image: "img/colombaccio.jpeg", answer: "colombaccio", letter: "I"},
-  {image: "img/mestolone.jpeg", answer: "mestolone", letter: "O"},
-  {image: "img/passera_scopaiola.jpeg", answer: "passera scopaiola", letter: "S"},
-  {image: "img/cinciallegra.jpeg", answer: "cinciallegra", letter: "C"},
-  {image: "img/pettegola.jpeg", answer: "pettegola", letter: "T"},
-  {image: "img/pigliamosche.jpeg", answer: "pigliamosche", letter: "L"},
-  {image: "img/piro_piro_piccolo.jpeg", answer: "piro piro", letter: "O"},
-  {image: "img/storno.jpeg", answer: "storno", letter: "R"},
-  {image: "img/upupa.jpeg", answer: "upupa", letter: "A"},
-  {image: "img/cavaliere_ditalia.jpeg", answer: "cavaliere d'italia", letter: "C"},
-  {image: "img/orco_marino.jpeg", answer: "orco marino", letter: "A"},
+  {image: "img/allocco.jpeg", answer: "allocco", letter: "C", fact: "È un predatore notturno silenziosissimo: le sue piume sono fatte per non fare alcun rumore durante il volo!"},
+  {image: "img/piccione.jpeg", answer: "piccione", letter: "E", fact: "Sapevi che possono riconoscere le persone nelle fotografie? Sono molto più intelligenti di quanto sembri!"},
+  {image: "img/ballerina_gialla.jpeg", answer: "ballerina gialla", letter: "A", fact: "Si chiama così perché agita continuamente la coda su e giù mentre cammina, proprio come se stesse ballando."},
+  {image: "img/colombaccio.jpeg", answer: "colombaccio", letter: "I", fact: "È il più grande columbide europeo. In volo emette un battito d'ali rumoroso e caratteristico."},
+  {image: "img/mestolone.jpeg", answer: "mestolone", letter: "O", fact: "Il suo becco a forma di cucchiaio serve per setacciare l'acqua e catturare piccoli crostacei e plancton."},
+  {image: "img/passera_scopaiola.jpeg", answer: "passera scopaiola", letter: "S", fact: "Nonostante il nome buffo, è un uccellino timido che ama stare tra i cespugli bassi vicino al suolo."},
+  {image: "img/cinciallegra.jpeg", answer: "cinciallegra", letter: "C", fact: "È famosissima per il suo canto melodioso e per essere molto curiosa e coraggiosa con gli umani."},
+  {image: "img/pettegola.jpeg", answer: "pettegola", letter: "T", fact: "Si chiama così perché quando si spaventa lancia un grido d'allarme fortissimo che avverte tutti gli altri uccelli!"},
+  {image: "img/pigliamosche.jpeg", answer: "pigliamosche", letter: "L", fact: "È un asso del volo acrobatico: cattura gli insetti al volo partendo da un posatoio e tornandoci subito dopo."},
+  {image: "img/piro_piro_piccolo.jpeg", answer: "piro piro", letter: "O", fact: "Vola quasi sfiorando l'acqua con un battito d'ali rigido e vibrante molto particolare."},
+  {image: "img/storno.jpeg", answer: "storno", letter: "R", fact: "Sono maestri dell'imitazione: possono copiare i suoni di altri uccelli e persino rumori meccanici!"},
+  {image: "img/upupa.jpeg", answer: "upupa", letter: "A", fact: "In passato si credeva avesse poteri magici. La sua cresta si alza quando è eccitata o allarmata."},
+  {image: "img/cavaliere_ditalia.jpeg", answer: "cavaliere d'italia", letter: "C", fact: "Has le zampe più lunghe in proporzione al corpo tra tutti gli uccelli europei. Elegantissimo!"},
+  {image: "img/orco_marino.jpeg", answer: "orco marino", letter: "A", fact: "È un'anatra marina che può tuffarsi fino a 30 metri di profondità per cercare molluschi."}
 ];
 
 let current = 0;
@@ -170,15 +181,30 @@ function loadQuestion() {
 
 function submitAnswer() {
   const inputEl = document.getElementById("answer");
-  inputEl.blur();
   if (inputEl.value.trim().toLowerCase() === questions[current].answer) {
-    collectAndNext();
+    showFact();
   } else {
-    alert("❌ Sbagliato! Ritenta o bevi.");
+    alert("❌ Sbagliato! Ritenta o paga penanza.");
   }
 }
 
+function showFact() {
+  document.getElementById("fact-text").innerText = questions[current].fact;
+  document.getElementById("game").style.display = "none";
+  document.getElementById("fact-screen").style.display = "block";
+}
+
+function closeFact() {
+  document.getElementById("fact-screen").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  collectAndNext();
+}
+
 function showPenance() {
+  // Inserisce nome e aneddoto anche nella penitenza
+  document.getElementById("reveal-name").innerText = questions[current].answer;
+  document.getElementById("penance-fact-text").innerText = "Sapevi che? " + questions[current].fact;
+
   document.getElementById("game").style.display = "none";
   document.getElementById("penance").style.display = "block";
 }
