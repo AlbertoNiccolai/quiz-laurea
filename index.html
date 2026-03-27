@@ -91,7 +91,7 @@ button:active { transform: scale(0.98); }
     <div id="start">
       <h2>Regole dell'Esame</h2>
       <ul class="rules-list">
-        <li>✅ Indovina l'uccello per avere la lettera.</li>
+        <li>✅ Indovina l'uccello per avere una lettera appartenende al suo nome.</li>
         <li>✅ Leggi l'aneddoto dopo ogni risposta.</li>
         <li>✅ Se non lo sai, bevi... ma impara lo stesso!</li>
         <li>✅ Alla fine, risolvi il puzzle finale.</li>
@@ -148,19 +148,19 @@ button:active { transform: scale(0.98); }
 <script>
 const questions = [
   {image: "img/allocco.jpeg", answer: "allocco", letter: "C", fact: "È un predatore notturno silenziosissimo: le sue piume sono fatte per non fare alcun rumore durante il volo!"},
-  {image: "img/piccione.jpeg", answer: "piccione", letter: "E", fact: "Sapevi che possono riconoscere le persone nelle fotografie? Sono molto più intelligenti di quanto sembri!"},
-  {image: "img/ballerina_gialla.jpeg", answer: "ballerina gialla", letter: "A", fact: "Si chiama così perché agita continuamente la coda su e giù mentre cammina, proprio come se stesse ballando."},
-  {image: "img/colombaccio.jpeg", answer: "colombaccio", letter: "I", fact: "È il più grande columbide europeo. In volo emette un battito d'ali rumoroso e caratteristico."},
-  {image: "img/mestolone.jpeg", answer: "mestolone", letter: "O", fact: "Il suo becco a forma di cucchiaio serve per setacciare l'acqua e catturare piccoli crostacei e plancton."},
-  {image: "img/passera_scopaiola.jpeg", answer: "passera scopaiola", letter: "S", fact: "Nonostante il nome buffo, è un uccellino timido che ama stare tra i cespugli bassi vicino al suolo."},
-  {image: "img/cinciallegra.jpeg", answer: "cinciallegra", letter: "C", fact: "È famosissima per il suo canto melodioso e per essere molto curiosa e coraggiosa con gli umani."},
-  {image: "img/pettegola.jpeg", answer: "pettegola", letter: "T", fact: "Si chiama così perché quando si spaventa lancia un grido d'allarme fortissimo che avverte tutti gli altri uccelli!"},
-  {image: "img/pigliamosche.jpeg", answer: "pigliamosche", letter: "L", fact: "È un asso del volo acrobatico: cattura gli insetti al volo partendo da un posatoio e tornandoci subito dopo."},
-  {image: "img/piro_piro_piccolo.jpeg", answer: "piro piro", letter: "O", fact: "Vola quasi sfiorando l'acqua con un battito d'ali rigido e vibrante molto particolare."},
-  {image: "img/storno.jpeg", answer: "storno", letter: "R", fact: "Sono maestri dell'imitazione: possono copiare i suoni di altri uccelli e persino rumori meccanici!"},
-  {image: "img/upupa.jpeg", answer: "upupa", letter: "A", fact: "In passato si credeva avesse poteri magici. La sua cresta si alza quando è eccitata o allarmata."},
-  {image: "img/cavaliere_ditalia.jpeg", answer: "cavaliere d'italia", letter: "C", fact: "Has le zampe più lunghe in proporzione al corpo tra tutti gli uccelli europei. Elegantissimo!"},
-  {image: "img/orco_marino.jpeg", answer: "orco marino", letter: "A", fact: "È un'anatra marina che può tuffarsi fino a 30 metri di profondità per cercare molluschi."}
+  {image: "img/piccione.jpeg", answer: "piccione", letter: "E", fact: "Sapevi che possono riconoscere le persone nelle fotografie? Attenta..."},
+  {image: "img/ballerina_gialla.jpeg", answer: "ballerina gialla", letter: "A", fact: "Si chiama così perché agita continuamente la coda su e giù mentre cammina, proprio come te."},
+  {image: "img/colombaccio.jpeg", answer: "colombaccio", letter: "I", fact: "È il più grande columbide europeo. E tu sei la più grande passera bolognese."},
+  {image: "img/mestolone.jpeg", answer: "mestolone", letter: "O", fact: "Si chiama così perché il suo becco a forma di cucchiaio serve per setacciare l'acqua e catturare piccoli crostacei e plancton."},
+  {image: "img/passera_scopaiola.jpeg", answer: "passera scopaiola", letter: "S", fact: "Nonostante il nome buffo, è un uccellino timido che ama stare tra i cespugli bassi vicino al suolo (tipo te)."},
+  {image: "img/cinciallegra.jpeg", answer: "cinciallegra", letter: "C", fact: "È famosissima per il suo canto melodioso e per essere molto curiosa e coraggiosa con gli umani (a differenza tua(riky)). ASTEMIA E SENZA CORAGGIO!!!"},
+  {image: "img/pettegola.jpeg", answer: "pettegola", letter: "T", fact: "Sei tu: quando si spaventa lancia un grido d'allarme fortissimo che avverte tutti gli altri uccelli!"},
+  {image: "img/pigliamosche.jpeg", answer: "pigliamosche", letter: "L", fact: "A differenza tua si rinviene...  cattura gli insetti al volo partendo da un posatoio e tornandoci subito dopo."},
+  {image: "img/piro_piro_piccolo.jpeg", answer: "piro piro", letter: "O", fact: "U'piru per tutti - Vola quasi sfiorando l'acqua con un battito d'ali rigido e vibrante molto particolare."},
+  {image: "img/storno.jpeg", answer: "storno", letter: "R", fact: "Sono maestri dell'imitazione: possono copiare i suoni di altri uccelli e persino rumori meccanici! SKRTTTT"},
+  {image: "img/upupa.jpeg", answer: "upupa", letter: "A", fact: "In passato si credeva avesse poteri magici. La sua cresta si alza quando è eccitata o allarmata (non mi sembra una novità)."},
+  {image: "img/cavaliere_ditalia.jpeg", answer: "cavaliere d'italia", letter: "C", fact: "Ha le zampe più lunghe in proporzione al corpo tra tutti gli uccelli europei (skinny legend). Elegantissimo!"},
+  {image: "img/orco_marino.jpeg", answer: "orco marino", letter: "A", fact: "È un'anatra marina che può tuffarsi fino a 30 metri di profondità per cercare molluschi. Esticazzinoncelimetti"}
 ];
 
 let current = 0;
@@ -325,7 +325,7 @@ function checkFinalWin() {
   const banner = document.getElementById("error-banner");
 
   if (w1 === "CACCIA" && w2 === "AL" && w3 === "TESORO") {
-    alert("🎉 COMPLIMENTI DOTTORE! Esame superato con lode. La caccia al tesoro può iniziare!");
+    alert("🎉 COMPLIMENTI DOTTORESSA! Esame superato con lode. La caccia al tesoro può iniziare!");
   } else {
     banner.style.display = "block";
     setTimeout(() => {
